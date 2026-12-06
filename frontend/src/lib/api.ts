@@ -213,6 +213,7 @@ export interface TradeSummary {
   pnl_known: boolean;
   context: string;
   behaviour: string;
+  rationale: string;
   initial_stop: string | null;
   planned_target: string | null;
   first_entry_price: string | null;
@@ -228,6 +229,7 @@ export interface JournalFields {
   htf_alignment?: string | null;
   context?: string;
   behaviour?: string;
+  rationale?: string;
   partial_profit?: boolean;
   style?: string | null;
   playbook_id?: number | null;

@@ -51,6 +51,7 @@ _META_FIELDS = (
     "htf_alignment",
     "context",
     "behaviour",
+    "rationale",
     "partial_profit",
     "outcome",
     "style",

@@ -41,6 +41,7 @@ class JournalFields(BaseModel):
     htf_alignment: str | None = None
     context: str = ""
     behaviour: str = ""
+    rationale: str = ""
     partial_profit: bool = False
     style: str | None = None
     playbook_id: int | None = None
@@ -97,6 +98,7 @@ class TradeUpdate(BaseModel):
     htf_alignment: str | None = None
     context: str | None = None
     behaviour: str | None = None
+    rationale: str | None = None
     partial_profit: bool | None = None
     style: str | None = None
     outcome: str | None = None
@@ -160,6 +162,7 @@ class TradeSummary(ORMModel):
     pnl_known: bool = True
     context: str = ""
     behaviour: str = ""
+    rationale: str = ""
     initial_stop: DecimalStr | None = None
     planned_target: DecimalStr | None = None
     first_entry_price: DecimalStr | None = None

@@ -157,6 +157,11 @@ function ReviewCard({ t, onChange, onUnstar }: {
             <EditableText value={t.notes} rows={4} placeholder="What should future-you remember about this trade?"
               onSave={async (v) => { await api.updateTrade(t.id, { notes: v }); onChange({ ...t, notes: v }); }} />
           </div>
+          <div>
+            <span className="text-ink-faint text-xs block mb-1">Why I took it — how did I know I was right?</span>
+            <EditableText value={t.rationale} rows={3} placeholder="What you saw, what confirmed it, what would have proved you wrong."
+              onSave={async (v) => { await api.updateTrade(t.id, { rationale: v }); onChange({ ...t, rationale: v }); }} />
+          </div>
         </div>
         <div className="flex flex-wrap gap-2 content-start">
           {t.attachments.length === 0 && <p className="text-xs text-ink-faint">No screenshots. Add them on the trade page.</p>}

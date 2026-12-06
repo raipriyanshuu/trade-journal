@@ -373,6 +373,7 @@ function TradeWriteup({ t, onSaved }: { t: ReportCardTrade; onSaved: (t: ReportC
       </div>
       <EditableText value={t.notes} placeholder="Write up this trade: why you took it, what you saw, what you'd do again…" rows={4}
         onSave={async (v) => { await api.updateTrade(t.id, { notes: v }); onSaved({ ...t, notes: v }); }} />
+      {t.rationale && <p className="text-xs text-ink-muted mt-2"><span className="text-ink-faint">Why I took it: </span>{t.rationale}</p>}
       {t.behaviour && <p className="text-xs text-ink-muted mt-2"><span className="text-ink-faint">Behaviour: </span>{t.behaviour}</p>}
       {t.attachments.length > 0 && (
         <div className="flex flex-wrap gap-2 mt-3">

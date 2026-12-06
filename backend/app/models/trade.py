@@ -92,6 +92,8 @@ class Trade(Base, TimestampMixin, DemoMixin):
     htf_alignment: Mapped[str | None] = mapped_column(String, nullable=True)
     context: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
     behaviour: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    # Why I took the trade, and how I'll know I'm right (or wrong).
+    rationale: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
     partial_profit: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="0"
     )

@@ -318,6 +318,7 @@ def _apply_journal_fields(db: Session, trade: Trade, payload) -> None:
     trade.htf_alignment = payload.htf_alignment
     trade.context = payload.context
     trade.behaviour = payload.behaviour
+    trade.rationale = payload.rationale
     trade.partial_profit = payload.partial_profit
     trade.style = normalize_style(db, payload.style)
     trade.option_type = payload.option_type

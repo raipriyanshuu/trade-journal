@@ -452,3 +452,14 @@ its own database file `data/backtest.db`, its own candle store and API.
   header counts how many weren't looked at this week. Scoped to the current book.
 - **165 backend tests passing.**
 
+---
+
+## "Why I took it" on every trade ✅
+
+- New field **Why I took it — how do I know I'm right?** (what you saw, what
+  confirms it, what would prove you wrong): in the + New trade / + Missed setup
+  form right under Notes, on the trade page right under Notes (click to edit),
+  in the Edit trade dialog, on ★ Review cards and in Report Card write-ups.
+  Kept when trades are rebuilt.
+- **167 backend tests passing.**
+

@@ -268,6 +268,12 @@ export default function TradeDetail() {
               onSave={(v) => patch({ notes: v })} />
           </Section>
 
+          <Section title="Why I took it — how do I know I'm right?">
+            <EditableText value={trade.rationale} rows={5}
+              placeholder="What did you see? What confirms the idea, and what would prove you wrong? Click to add…"
+              onSave={(v) => patch({ rationale: v })} />
+          </Section>
+
           <button className="btn-danger w-full" onClick={deleteTrade}>Delete trade</button>
         </div>
       </div>
@@ -435,6 +441,7 @@ function TradeEditModal({ trade, onClose, onSaved }: { trade: TradeDetailT; onCl
   const [htf, setHtf] = useState<string | null>(trade.htf_alignment);
   const [context, setContext] = useState(trade.context);
   const [behaviour, setBehaviour] = useState(trade.behaviour);
+  const [rationale, setRationale] = useState(trade.rationale);
   const [partial, setPartial] = useState(trade.partial_profit);
   const { segment } = useSegment();
   const isOption = !!trade.option_type || segment === "options";
@@ -454,6 +461,7 @@ function TradeEditModal({ trade, onClose, onSaved }: { trade: TradeDetailT; onCl
         htf_alignment: htf,
         context,
         behaviour,
+        rationale,
         partial_profit: partial,
         style: style ?? "",
         ...(isOption && optionType ? { option_type: optionType } : {}),
@@ -514,6 +522,7 @@ function TradeEditModal({ trade, onClose, onSaved }: { trade: TradeDetailT; onCl
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div><label className="label">Context</label><textarea className="input min-h-[60px]" value={context} onChange={(e) => setContext(e.target.value)} /></div>
           <div><label className="label">Behaviour</label><textarea className="input min-h-[60px]" value={behaviour} onChange={(e) => setBehaviour(e.target.value)} /></div>
+          <div className="md:col-span-2"><label className="label">Why I took it — how do I know I&rsquo;m right?</label><textarea className="input min-h-[60px]" value={rationale} onChange={(e) => setRationale(e.target.value)} /></div>
         </div>
       </div>
       <div className="grid grid-cols-3 gap-3">

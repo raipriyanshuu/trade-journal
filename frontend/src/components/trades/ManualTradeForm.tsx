@@ -63,6 +63,7 @@ export default function ManualTradeForm({ onClose, onCreated, defaultAccountId, 
   const [behaviour, setBehaviour] = useState("");
   const [partial, setPartial] = useState(false);
   const [notes, setNotes] = useState("");
+  const [rationale, setRationale] = useState("");
   const [rating, setRating] = useState<string>("");
   const [tagIds, setTagIds] = useState<number[]>([]);
   const [style, setStyle] = useState<string | null>(null);
@@ -142,7 +143,7 @@ export default function ManualTradeForm({ onClose, onCreated, defaultAccountId, 
   const journal = {
     dtr: dtr || null, atr: atr || null, entry_quality: entryQ,
     exit_quality: missed ? null : exitQ, htf_alignment: htf,
-    context, behaviour, partial_profit: missed ? false : partial, style,
+    context, behaviour, rationale, partial_profit: missed ? false : partial, style,
     playbook_id: playbookId, rule_ids: playbookId ? ruleIds : [],
     option_type: isOptions ? optionType : null,
   };
@@ -381,6 +382,11 @@ export default function ManualTradeForm({ onClose, onCreated, defaultAccountId, 
           <div>
             <label className="label">Notes</label>
             <textarea className="input min-h-[44px]" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </div>
+          <div>
+            <label className="label">{missed ? "Why I wanted this trade" : "Why I took this trade"} &mdash; how do I know I&rsquo;m right?</label>
+            <textarea className="input min-h-[56px]" value={rationale} onChange={(e) => setRationale(e.target.value)}
+              placeholder="What I saw, what confirms it, and what would prove me wrong." />
           </div>
         </div>
       </Section>
