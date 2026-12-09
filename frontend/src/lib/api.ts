@@ -214,12 +214,18 @@ export interface TradeSummary {
   context: string;
   behaviour: string;
   rationale: string;
+  take_again: TakeAgain | null;
+  key_tag: string | null;
   initial_stop: string | null;
   planned_target: string | null;
   first_entry_price: string | null;
   starred: boolean;
   last_reviewed_at: string | null;
 }
+
+/** Would I take this trade again? refine = "with some refinements". */
+export type TakeAgain = "yes" | "no" | "refine";
+export interface KeyTagCount { tag: string; count: number }
 
 export interface JournalFields {
   dtr?: string | null;
@@ -230,6 +236,8 @@ export interface JournalFields {
   context?: string;
   behaviour?: string;
   rationale?: string;
+  take_again?: TakeAgain | null;
+  key_tag?: string | null;
   partial_profit?: boolean;
   style?: string | null;
   playbook_id?: number | null;
@@ -376,6 +384,8 @@ export interface TradeFilters {
   playbook?: string; // playbook id, or "none"
   option_type?: string; // call | put
   starred?: boolean;
+  take_again?: string; // yes | no | refine | __none
+  key_tag?: string; // a tag, or __none
   include_demo?: boolean;
   sort_by?: string;
   order?: string;
@@ -445,6 +455,7 @@ const SCOPED = [
   /^\/api\/mistakes\/(analytics|drilldown)/,
   /^\/api\/trades(\?|$)/,
   /^\/api\/trades\/starred/,
+  /^\/api\/trades\/key-tags/,
   /^\/api\/review\/mae-mfe/,
   /^\/api\/reports(\?|$)/,
   /^\/api\/playbooks(\/\d+)?(\?|$)/,
@@ -681,6 +692,7 @@ export const api = {
   },
   getTrade: (id: number) => request<TradeDetail>(`/api/trades/${id}`),
   starredTrades: () => request<ReportCardTrade[]>("/api/trades/starred"),
+  keyTags: () => request<KeyTagCount[]>("/api/trades/key-tags"),
   markReviewed: (id: number) =>
     request<{ id: number; last_reviewed_at: string }>(`/api/trades/${id}/reviewed`, { method: "POST" }),
   saveDrawings: (id: number, drawings: TradeDetail["drawings"]) =>

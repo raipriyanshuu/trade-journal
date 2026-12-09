@@ -12,7 +12,7 @@ from decimal import Decimal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.filters import where_playbook, where_segment, where_style
@@ -21,6 +21,12 @@ from app.core.mistakes import recompute_for_account
 from app.core.playbooks import PlaybookError, set_trade_playbook
 from app.core.results import breakeven_threshold, serialize_detail, serialize_summary, serialize_with_media, trade_result
 from app.core.styles import get_styles, normalize_style
+from app.core.trade_labels import (
+    check_take_again,
+    normalize_key_tag,
+    where_key_tag,
+    where_take_again,
+)
 from app.core.trade_builder import rebuild_for
 from app.db import get_db
 from app.models import Account, Execution, Instrument, Playbook, Setting, Trade
@@ -66,10 +72,13 @@ def list_trades(
     option_type: str | None = None,
     include_demo: bool = True,
     starred: bool | None = None,
+    take_again: str | None = None,
+    key_tag: str | None = None,
     sort_by: str = "open_time",
     order: str = "desc",
 ):
     stmt = where_segment(where_playbook(where_style(select(Trade), style), playbook), segment)
+    stmt = where_key_tag(where_take_again(stmt, take_again), key_tag)
     if starred is not None:
         stmt = stmt.where(Trade.starred.is_(starred))
     if date_from:
@@ -115,6 +124,15 @@ class BulkTagRequest(BaseModel):
     trade_ids: list[int]
     add: list[int] = []
     remove: list[int] = []
+
+
+@router.get("/key-tags")
+def key_tags(db: Session = Depends(get_db), segment: str | None = None) -> list[dict]:
+    """Every one-word Tag in use, most used first (for the filter and the picker)."""
+    stmt = where_segment(
+        select(Trade.key_tag, func.count()).where(Trade.key_tag.is_not(None)), segment
+    ).group_by(Trade.key_tag).order_by(func.count().desc(), Trade.key_tag)
+    return [{"tag": t, "count": n} for t, n in db.execute(stmt).all()]
 
 
 @router.get("/starred")
@@ -319,6 +337,8 @@ def _apply_journal_fields(db: Session, trade: Trade, payload) -> None:
     trade.context = payload.context
     trade.behaviour = payload.behaviour
     trade.rationale = payload.rationale
+    trade.take_again = check_take_again(payload.take_again)
+    trade.key_tag = normalize_key_tag(db, payload.key_tag, exclude_id=trade.id)
     trade.partial_profit = payload.partial_profit
     trade.style = normalize_style(db, payload.style)
     trade.option_type = payload.option_type
@@ -413,6 +433,10 @@ def update_trade(trade_id: int, payload: TradeUpdate, db: Session = Depends(get_
     tag_ids = data.pop("tag_ids", None)
     if "style" in data:
         data["style"] = normalize_style(db, data["style"])
+    if "take_again" in data:
+        data["take_again"] = check_take_again(data["take_again"])
+    if "key_tag" in data:
+        data["key_tag"] = normalize_key_tag(db, data["key_tag"], exclude_id=trade.id)
     if data.get("option_type") is not None:
         if data["option_type"] not in OPTION_TYPES:
             raise HTTPException(422, "option_type must be 'call' or 'put'")

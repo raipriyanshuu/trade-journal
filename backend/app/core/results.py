@@ -103,6 +103,8 @@ def serialize_summary(db: Session, trade: Trade, threshold: Decimal | None = Non
         "context": trade.context,
         "behaviour": trade.behaviour,
         "rationale": trade.rationale,
+        "take_again": trade.take_again,
+        "key_tag": trade.key_tag,
         "initial_stop": trade.initial_stop,
         "planned_target": trade.planned_target,
         "first_entry_price": trade.first_entry_price,

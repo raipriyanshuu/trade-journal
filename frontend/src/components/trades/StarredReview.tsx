@@ -8,6 +8,7 @@ import { AnnotatedThumb } from "../annotate/Annotations";
 import EditableText from "../EditableText";
 import Lightbox from "../Lightbox";
 import StarButton from "./StarButton";
+import { KeyTagBadge, TakeAgainBadge } from "./TradeLabels";
 
 type Show = "all" | "mistakes" | "wins" | "losses" | "missed";
 type Sort = "due" | "newest";
@@ -132,12 +133,14 @@ function ReviewCard({ t, onChange, onUnstar }: {
         </span>
         <Link to={`/trades/${t.id}`} className="font-mono font-semibold hover:text-accent-soft">{t.symbol}</Link>
         <SideBadge trade={t} />
+        {t.key_tag && <KeyTagBadge value={t.key_tag} />}
         {missed ? <span className="badge bg-card-border text-ink-muted">missed</span> : <ResultBadge result={t.result} partial={t.partial_profit} />}
         {!missed && (
           <span className={`font-mono font-semibold ${t.pnl_known ? pnlColor(t.net_pnl) : "text-ink-faint"}`}>
             {t.pnl_known ? formatMoney(t.net_pnl, t.currency) : "P&L unknown"}
           </span>
         )}
+        {t.take_again && <span className="text-xs text-ink-faint flex items-center gap-1">Take again? <TakeAgainBadge value={t.take_again} /></span>}
         {t.r_multiple != null && <span className="text-xs font-mono text-ink-faint">{Number(t.r_multiple).toFixed(2)}R</span>}
         <span className="text-xs text-ink-faint">{t.account_name}</span>
       </div>

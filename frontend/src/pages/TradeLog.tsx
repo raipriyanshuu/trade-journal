@@ -9,6 +9,7 @@ import ManualTradeForm from "../components/trades/ManualTradeForm";
 import ScrollX from "../components/ScrollX";
 import StarButton from "../components/trades/StarButton";
 import StarredReview from "../components/trades/StarredReview";
+import { KeyTagCell, NO_VALUE, TAKE_AGAIN, TakeAgainCell, useKeyTags } from "../components/trades/TradeLabels";
 import { PlaybookBadge, usePlaybooks } from "../components/playbooks/shared";
 import { CATEGORY_LABELS, GradeBadge, HtfBadge, MistakeChips, ResultBadge, SideBadge, sideOf, StyleBadge, TagChips } from "../components/journal/Pickers";
 import { useSegment } from "../lib/segment";
@@ -50,6 +51,7 @@ export default function TradeLog() {
   const { playbooks } = usePlaybooks();
   const { segment } = useSegment();
   const [bulkStyle, setBulkStyle] = useState("");
+  const { tags: keyTags, reload: reloadKeyTags } = useKeyTags();
 
   async function applyBulkStyle() {
     if (!bulkStyle || selected.size === 0) return;
@@ -113,6 +115,11 @@ export default function TradeLog() {
 
   function setStar(id: number, starred: boolean) {
     setTrades((list) => list.map((x) => (x.id === id ? { ...x, starred } : x)));
+  }
+
+  function setField(id: number, fields: Partial<TradeSummary>) {
+    setTrades((list) => list.map((x) => (x.id === id ? { ...x, ...fields } : x)));
+    if ("key_tag" in fields) reloadKeyTags();
   }
 
   function set<K extends keyof TradeFilters>(k: K, v: TradeFilters[K]) {
@@ -181,6 +188,16 @@ export default function TradeLog() {
           <option value="breakeven">Breakeven</option>
           <option value="open">Open</option>
           <option value="missed">Missed</option>
+        </FilterSelect>
+        <FilterSelect label="Tag" value={filters.key_tag ?? ""} onChange={(v) => set("key_tag", v)}>
+          <option value="">All</option>
+          {keyTags.map((t) => <option key={t.tag} value={t.tag}>#{t.tag} ({t.count})</option>)}
+          <option value={NO_VALUE}>No tag</option>
+        </FilterSelect>
+        <FilterSelect label="Take again?" value={filters.take_again ?? ""} onChange={(v) => set("take_again", v)}>
+          <option value="">All</option>
+          {TAKE_AGAIN.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
+          <option value={NO_VALUE}>Not answered</option>
         </FilterSelect>
         <FilterSelect label="Source" value={filters.source ?? ""} onChange={(v) => set("source", v)}>
           <option value="">All</option>
@@ -276,7 +293,7 @@ export default function TradeLog() {
             <thead>
               <tr className="text-left text-ink-faint border-b border-card-border whitespace-nowrap">
                 <th className="px-3 py-2 w-14"></th>
-                {["Date", "Instrument", "Style", "Playbook", "Lot", "Time", "DTR/ATR", "Dir", "Prob", "What happened", "Result", "Trade type",
+                {["Date", "Instrument", "Tag", "Style", "Playbook", "Lot", "Time", "DTR/ATR", "Dir", "Prob", "What happened", "Result", "Take again?", "Trade type",
                   "Mistakes", "Emotion", "Entry Q", "Exit Q", "Location", "HTF", "P&L"].map((h) => (
                   <th key={h} className="px-3 py-2 font-medium">{h}</th>
                 ))}
@@ -296,6 +313,7 @@ export default function TradeLog() {
                     {t.symbol}
                     {t.is_demo && <span className="badge bg-accent/15 text-accent-soft ml-1">demo</span>}
                   </td>
+                  <td className="px-3 py-2"><KeyTagCell trade={t} tags={keyTags} onSaved={(v) => setField(t.id, { key_tag: v })} /></td>
                   <td className="px-3 py-2"><StyleBadge style={t.style} /></td>
                   <td className="px-3 py-2"><PlaybookBadge pb={t.playbook} followed={t.rules_followed} total={t.rules_total} /></td>
                   <td className="px-3 py-2 font-mono">{t.max_position_size}</td>
@@ -305,6 +323,7 @@ export default function TradeLog() {
                   <td className="px-3 py-2"><TagChips tags={t.tags} category="probability" /></td>
                   <td className="px-3 py-2"><TagChips tags={t.tags} category="thesis" /></td>
                   <td className="px-3 py-2"><ResultBadge result={t.result} partial={t.partial_profit} /></td>
+                  <td className="px-3 py-2"><TakeAgainCell trade={t} onSaved={(v) => setField(t.id, { take_again: v })} /></td>
                   <td className="px-3 py-2"><TagChips tags={t.tags} category="setup" /></td>
                   <td className="px-3 py-2"><MistakeChips trade={t} /></td>
                   <td className="px-3 py-2"><TagChips tags={t.tags} category="emotion" /></td>
@@ -329,6 +348,7 @@ export default function TradeLog() {
                 <th className="px-3 py-2 font-medium">Date</th>
                 <th className="px-3 py-2 font-medium">Time</th>
                 <th className="px-3 py-2 font-medium">Symbol</th>
+                <th className="px-3 py-2 font-medium">Tag</th>
                 <th className="px-3 py-2 font-medium">Style</th>
                 <th className="px-3 py-2 font-medium">Playbook</th>
                 <th className="px-3 py-2 font-medium">Dir</th>
@@ -339,6 +359,7 @@ export default function TradeLog() {
                 <th className="px-3 py-2 font-medium text-right">Net P&amp;L</th>
                 <th className="px-3 py-2 font-medium text-right">R</th>
                 <th className="px-3 py-2 font-medium">Result</th>
+                <th className="px-3 py-2 font-medium whitespace-nowrap">Take again?</th>
                 <th className="px-3 py-2 font-medium">Tags</th>
               </tr>
             </thead>
@@ -363,6 +384,7 @@ export default function TradeLog() {
                     {t.symbol}
                     {t.is_demo && <span className="badge bg-accent/15 text-accent-soft ml-1">demo</span>}
                   </td>
+                  <td className="px-3 py-2"><KeyTagCell trade={t} tags={keyTags} onSaved={(v) => setField(t.id, { key_tag: v })} /></td>
                   <td className="px-3 py-2"><StyleBadge style={t.style} /></td>
                   <td className="px-3 py-2"><PlaybookBadge pb={t.playbook} followed={t.rules_followed} total={t.rules_total} /></td>
                   <td className={`px-3 py-2 ${sideOf(t).bullish ? "text-pos" : "text-neg"}`}>{sideOf(t).label}</td>
@@ -379,6 +401,7 @@ export default function TradeLog() {
                   <td className="px-3 py-2">
                     <ResultBadge result={t.result} partial={t.partial_profit} />
                   </td>
+                  <td className="px-3 py-2"><TakeAgainCell trade={t} onSaved={(v) => setField(t.id, { take_again: v })} /></td>
                   <td className="px-3 py-2">
                     <div className="flex flex-wrap gap-1">
                       {t.tags.slice(0, 3).map((tag) => (

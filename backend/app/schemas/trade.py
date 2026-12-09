@@ -42,6 +42,8 @@ class JournalFields(BaseModel):
     context: str = ""
     behaviour: str = ""
     rationale: str = ""
+    take_again: str | None = None  # yes | no | refine
+    key_tag: str | None = None
     partial_profit: bool = False
     style: str | None = None
     playbook_id: int | None = None
@@ -99,6 +101,8 @@ class TradeUpdate(BaseModel):
     context: str | None = None
     behaviour: str | None = None
     rationale: str | None = None
+    take_again: str | None = None
+    key_tag: str | None = None
     partial_profit: bool | None = None
     style: str | None = None
     outcome: str | None = None
@@ -163,6 +167,8 @@ class TradeSummary(ORMModel):
     context: str = ""
     behaviour: str = ""
     rationale: str = ""
+    take_again: str | None = None
+    key_tag: str | None = None
     initial_stop: DecimalStr | None = None
     planned_target: DecimalStr | None = None
     first_entry_price: DecimalStr | None = None

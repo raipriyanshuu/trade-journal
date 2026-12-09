@@ -94,6 +94,10 @@ class Trade(Base, TimestampMixin, DemoMixin):
     behaviour: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
     # Why I took the trade, and how I'll know I'm right (or wrong).
     rationale: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    # Would I take this trade again? yes / no / refine (with some refinements).
+    take_again: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    # One short tag for the reason / catalyst (CPI, NFP, Pullback, Retest, ...).
+    key_tag: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
     partial_profit: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="0"
     )

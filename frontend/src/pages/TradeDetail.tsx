@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import StarButton from "../components/trades/StarButton";
+import { TradeLabelsEditor } from "../components/trades/TradeLabels";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, ExecutionRow, TradeDetail as TradeDetailT } from "../lib/api";
 import { useConfig } from "../lib/config";
@@ -272,6 +273,10 @@ export default function TradeDetail() {
             <EditableText value={trade.rationale} rows={5}
               placeholder="What did you see? What confirms the idea, and what would prove you wrong? Click to add…"
               onSave={(v) => patch({ rationale: v })} />
+          </Section>
+
+          <Section title="Tag & take again">
+            <TradeLabelsEditor trade={trade} onPatch={patch} />
           </Section>
 
           <button className="btn-danger w-full" onClick={deleteTrade}>Delete trade</button>

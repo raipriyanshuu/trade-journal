@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { api, Leg, ManualTradePayload, MissedTradePayload } from "../../lib/api";
+import { api, Leg, ManualTradePayload, MissedTradePayload, TakeAgain } from "../../lib/api";
 import { useReference } from "../../lib/useReference";
 import { localInputToUtcIso } from "../../lib/format";
 import Modal from "../Modal";
 import { ChipPicker, GradePicker, HtfPicker, StylePicker } from "../journal/Pickers";
 import { lastStyleFor, rememberStyle } from "../../lib/useStyles";
+import { KeyTagInput, TakeAgainPicker, useKeyTags } from "./TradeLabels";
 import { PlaybookPicker, usePlaybooks } from "../playbooks/shared";
 import { useSegment } from "../../lib/segment";
 
@@ -64,6 +65,9 @@ export default function ManualTradeForm({ onClose, onCreated, defaultAccountId, 
   const [partial, setPartial] = useState(false);
   const [notes, setNotes] = useState("");
   const [rationale, setRationale] = useState("");
+  const [takeAgain, setTakeAgain] = useState<TakeAgain | null>(null);
+  const [keyTag, setKeyTag] = useState("");
+  const { tags: keyTags } = useKeyTags();
   const [rating, setRating] = useState<string>("");
   const [tagIds, setTagIds] = useState<number[]>([]);
   const [style, setStyle] = useState<string | null>(null);
@@ -143,7 +147,7 @@ export default function ManualTradeForm({ onClose, onCreated, defaultAccountId, 
   const journal = {
     dtr: dtr || null, atr: atr || null, entry_quality: entryQ,
     exit_quality: missed ? null : exitQ, htf_alignment: htf,
-    context, behaviour, rationale, partial_profit: missed ? false : partial, style,
+    context, behaviour, rationale, take_again: takeAgain, key_tag: keyTag || null, partial_profit: missed ? false : partial, style,
     playbook_id: playbookId, rule_ids: playbookId ? ruleIds : [],
     option_type: isOptions ? optionType : null,
   };
@@ -387,6 +391,16 @@ export default function ManualTradeForm({ onClose, onCreated, defaultAccountId, 
             <label className="label">{missed ? "Why I wanted this trade" : "Why I took this trade"} &mdash; how do I know I&rsquo;m right?</label>
             <textarea className="input min-h-[56px]" value={rationale} onChange={(e) => setRationale(e.target.value)}
               placeholder="What I saw, what confirms it, and what would prove me wrong." />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="label">Tag &mdash; one word (CPI, NFP, Pullback, Retest&hellip;)</label>
+              <KeyTagInput value={keyTag} onChange={setKeyTag} tags={keyTags} />
+            </div>
+            <div>
+              <label className="label">Take this again?</label>
+              <TakeAgainPicker value={takeAgain} onChange={setTakeAgain} />
+            </div>
           </div>
         </div>
       </Section>

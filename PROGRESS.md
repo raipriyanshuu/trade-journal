@@ -463,3 +463,18 @@ its own database file `data/backtest.db`, its own candle store and API.
   Kept when trades are rebuilt.
 - **167 backend tests passing.**
 
+
+## "Take this again?" and one-word Tag ✅
+
+- **Take this again?** Yes / With refinements / No, and a short **Tag** (CPI,
+  NFP, Pullback, Retest, Delta flip…; up to 30 characters, a leading # is
+  dropped, and the spelling already in use is reused, so "cpi" files under "CPI").
+  Separate from the categorised Tags.
+- Both are Trade Log columns in the Journal and Numbers views. Edit them right in
+  the table (click "+ tag", or pick an answer). Filters: Tag (with counts, or
+  "No tag") and Take again? (or "Not answered").
+- Also in the + New trade / + Missed setup form (under "Why I took it"), on the
+  trade page ("Tag & take again"), and on ★ Review cards. Kept when trades are rebuilt.
+- API: `take_again` / `key_tag` on trades, `?take_again=` / `?key_tag=` filters
+  (`__none` = not set), `GET /api/trades/key-tags`.
+- **169 backend tests passing.**

@@ -52,6 +52,8 @@ _META_FIELDS = (
     "context",
     "behaviour",
     "rationale",
+    "take_again",
+    "key_tag",
     "partial_profit",
     "outcome",
     "style",
