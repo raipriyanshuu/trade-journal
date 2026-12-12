@@ -669,6 +669,7 @@ export const api = {
     Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== "") qs.append(k, String(v)); });
     return request<any>(`/api/reports?${qs}`);
   },
+  aiModels: (provider: string) => request<string[]>(`/api/settings/ai-models?provider=${encodeURIComponent(provider)}`),
   aiReview: (body: { period: string; anchor: string; account_id?: number; currency?: string; style?: string; include_demo?: boolean }) =>
     request<{ model: string; review: string; truncated: boolean; input_tokens: number; output_tokens: number }>(
       "/api/reports/ai-review", { method: "POST", body: JSON.stringify({ ...body, segment: SEGMENT }) }),

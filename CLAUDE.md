@@ -61,9 +61,12 @@ Runs only on `127.0.0.1:8000`, data in SQLite under `data/`. Start with
 4. **Never mix USD and INR** in totals unless the user picked a currency filter.
 5. Exceptions to "no network": both **opt-in, off by default** — delayed CME charts
    from Yahoo Finance (`core/market_data.py`, sends only ticker + time window) and
-   the AI weekly review (`core/ai_review.py`, anonymized stats, `claude-opus-5-5`
-   via the `anthropic` SDK with `fallbacks="default"`). The API key is masked in
-   `GET /api/settings`.
+   the AI weekly review (`core/ai_review.py`, anonymized stats). Provider in
+   `ai_review.provider`: `gemini` / `groq` (free tiers, OpenAI-compatible chat
+   endpoints via `httpx`, model auto-picked from `/models` when blank) or
+   `anthropic` (`claude-opus-5-5` via the SDK with `fallbacks="default"`). No
+   provider saved = Claude if a Claude key exists, else Gemini. Every key
+   (`api_key`, `gemini_api_key`, `groq_api_key`) is masked in `GET /api/settings`.
 6. Demo data is flagged `is_demo` and fully removable; clearing it **keeps** any
    demo account that holds the user's own trades (converts it to a normal account).
 

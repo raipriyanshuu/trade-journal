@@ -210,7 +210,7 @@ export default function Reports() {
             </div>
             {aiErr && <p className="text-sm text-warn">{aiErr}</p>}
             {!ai && !aiErr && (
-              <p className="text-xs text-ink-faint">Sends only an anonymized statistics summary (no account names, notes or lessons) to the Claude API using your key. Off until you enable it in Settings &rarr; AI review.</p>
+              <p className="text-xs text-ink-faint">Sends only an anonymized statistics summary (no account names, notes or lessons) to the AI provider you picked (Gemini, Groq or Claude). Off until you enable it in Settings &rarr; AI review.</p>
             )}
             {ai && (
               <>

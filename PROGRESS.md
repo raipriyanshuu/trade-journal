@@ -478,3 +478,14 @@ its own database file `data/backtest.db`, its own candle store and API.
 - API: `take_again` / `key_tag` on trades, `?take_again=` / `?key_tag=` filters
   (`__none` = not set), `GET /api/trades/key-tags`.
 - **169 backend tests passing.**
+
+## Free AI review: Gemini and Groq ✅
+
+- Settings → AI review has a **Provider** choice: Google Gemini (free), Groq
+  (free) or Claude (paid). Each provider keeps its own key and model, and every
+  key is masked. **Test key & list models** checks the key and lists the models;
+  leave Model on Automatic to use the newest stable Gemini Flash, or gpt-oss-120b on Groq.
+- Clear messages for a bad key, the free-tier limit (429), or an unknown model.
+  An existing setup with a saved Claude key keeps using Claude.
+- `GET /api/settings/ai-models?provider=`. Tests use a fake HTTP server.
+- **175 backend tests passing.**

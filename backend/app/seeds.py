@@ -157,7 +157,8 @@ DEFAULT_SETTINGS = {
         **OPTION_CHARGES,
     },
     # Optional AI weekly review (off by default; network call to the Claude API).
-    "ai_review": {"enabled": False, "api_key": "", "model": "claude-opus-5-5"},
+    "ai_review": {"enabled": False, "provider": "gemini", "api_key": "", "model": "claude-opus-5-5",
+                  "gemini_api_key": "", "gemini_model": "", "groq_api_key": "", "groq_model": ""},
     # Optional delayed CME charts from Yahoo Finance (off by default; network).
     "market_data": {
         "enabled": False,
