@@ -489,3 +489,10 @@ its own database file `data/backtest.db`, its own candle store and API.
   An existing setup with a saved Claude key keeps using Claude.
 - `GET /api/settings/ai-models?provider=`. Tests use a fake HTTP server.
 - **175 backend tests passing.**
+
+## Bar import: TradingView CSVs, any timeframe, shared micro/full charts
+- Unix-time bar files (TradingView "Download chart data") now import; they are always UTC.
+- Timeframe "Auto" reads it from the gaps between bars; 1s through 1W supported; a wrong pick is refused.
+- A TradingView file name ("NYMEX_CL1!, 1.csv") fills in instrument + timeframe.
+- Micro and full-size contracts share charts (CL bars draw MCL trades, GOLD↔GOLDM...); the replay
+  picks the stored chart that covers the trade, finest timeframe first. MAE/MFE uses 5m or finer only.

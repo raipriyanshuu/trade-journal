@@ -205,7 +205,7 @@ export default function ReplayChart({ tradeId, drawings: initial = [] }: { trade
           </p>
         ) : (
           <p>
-            No bar data covers this trade yet. Import 1m or 5m bars for {data.symbol} in{" "}
+            No bar data covers this trade yet. Import bars (any timeframe, e.g. a TradingView CSV) for {data.symbol} in{" "}
             <Link to="/data" className="text-accent-soft hover:underline">Import / Export &rarr; Bar data</Link> to replay it and get MAE/MFE.
           </p>
         )}
@@ -261,6 +261,7 @@ export default function ReplayChart({ tradeId, drawings: initial = [] }: { trade
       <div className="flex flex-wrap gap-x-6 gap-y-1 mt-3 text-sm">
         <span className="text-ink-faint">
           {showVwap && data.vwap_from_session_open === false && <>VWAP* from the first bar shown &middot; </>}
+          {data.bars_symbol && data.bars_symbol !== data.symbol && <>{data.bars_symbol} chart &middot; </>}
           {data.timeframe} bars &middot; times in {data.tz}
           {fromYahoo && <> &middot; Yahoo Finance (delayed, continuous front-month)</>}
           {data.can_fetch && data.fetch_enabled && (

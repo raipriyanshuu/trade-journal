@@ -275,6 +275,8 @@ export interface Excursion {
 export interface ReplayData {
   trade_id: number;
   symbol: string;
+  /** Contract whose bars draw the chart (e.g. CL bars for an MCL trade). */
+  bars_symbol: string | null;
   timeframe: string | null;
   candles: { time: number; open: number; high: number; low: number; close: number; volume?: number }[];
   fills: {
@@ -662,7 +664,10 @@ export const api = {
       try { detail = (await res.json()).detail ?? detail; } catch { /* */ }
       throw new Error(detail);
     }
-    return res.json() as Promise<{ rows_read: number; imported: number; skipped: number; failed: number; errors: string[] }>;
+    return res.json() as Promise<{
+      rows_read: number; imported: number; skipped: number; failed: number; errors: string[];
+      timeframe: string; symbol: string; first: string | null; last: string | null; shared_with: string[];
+    }>;
   },
   report: (params: Record<string, string | number | boolean | undefined>) => {
     const qs = new URLSearchParams();

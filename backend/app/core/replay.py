@@ -36,7 +36,7 @@ def _session_vwap(db: Session, trade: Trade, inst: Instrument | None, tf: str | 
     calc = bars
     if anchor < bars[0].ts:
         calc = list(db.scalars(
-            select(Bar).where(Bar.instrument_id == inst.id, Bar.timeframe == tf,
+            select(Bar).where(Bar.instrument_id == bars[0].instrument_id, Bar.timeframe == tf,
                               Bar.ts >= anchor, Bar.ts <= end).order_by(Bar.ts)
         ))
     if not calc or all(not b.volume for b in calc):
@@ -63,7 +63,10 @@ def replay(db: Session, trade: Trade, tz: str, before_h: float = 3, after_h: flo
     end_anchor = trade.close_time or trade.open_time
     start = trade.open_time - timedelta(hours=before_h)
     end = end_anchor + timedelta(hours=after_h)
-    tf, bars = bars_between(db, trade.instrument_id, start, end)
+    tf, bars = bars_between(db, trade.instrument_id, start, end,
+                            focus=(trade.open_time, end_anchor))
+    # Bars may come from a related contract (CL bars for an MCL trade).
+    bars_inst = db.get(Instrument, bars[0].instrument_id) if bars else inst
     sources = sorted({b.source for b in bars})
 
     vwap, vwap_full = _session_vwap(db, trade, inst, tf, bars, end, zone)
@@ -157,6 +160,7 @@ def replay(db: Session, trade: Trade, tz: str, before_h: float = 3, after_h: flo
     return {
         "trade_id": trade.id,
         "symbol": inst.symbol_root if inst else "",
+        "bars_symbol": bars_inst.symbol_root if bars_inst else None,
         "timeframe": tf,
         "sources": sources,
         "candles": candles,

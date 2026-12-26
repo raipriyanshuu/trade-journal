@@ -11,6 +11,30 @@ const FIELDS: [string, string, RegExp][] = [
   ["volume", "Volume", /^v(ol(ume)?)?$/i],
 ];
 const TZ = ["America/New_York", "America/Chicago", "Asia/Kolkata", "Europe/London", "UTC"];
+// Must match backend TIMEFRAMES (app/models/bar.py).
+const TIMEFRAMES: [string, string][] = [
+  ["1s", "1 second"], ["5s", "5 seconds"], ["10s", "10 seconds"], ["15s", "15 seconds"], ["30s", "30 seconds"],
+  ["1m", "1 minute"], ["2m", "2 minutes"], ["3m", "3 minutes"], ["5m", "5 minutes"], ["10m", "10 minutes"],
+  ["15m", "15 minutes"], ["30m", "30 minutes"], ["45m", "45 minutes"], ["1h", "1 hour"], ["2h", "2 hours"],
+  ["3h", "3 hours"], ["4h", "4 hours"], ["1D", "1 day"], ["1W", "1 week"],
+];
+const TF_KEYS = new Set(TIMEFRAMES.map(([k]) => k));
+
+/** TradingView names exports "EXCHANGE_SYMBOL, TF.csv", e.g. "NYMEX_CL1!, 1.csv",
+ *  "CME_MINI_MES1!, 5.csv", "COMEX_MGC1!, 60.csv", "MCX_CRUDEOIL1!, 1D.csv". */
+function parseTradingViewName(name: string): { symbol?: string; timeframe?: string } {
+  const base = name.replace(/\.csv$/i, "").replace(/\s*\(\d+\)$/, "").trim();
+  const m = base.match(/^(.*?),\s*(\d+)([SDWM]?)$/i);
+  if (!m) return {};
+  const symbol = (m[1].split(/[_:]/).pop() ?? "").replace(/\d*!$/, "").toUpperCase() || undefined;
+  const n = Number(m[2]);
+  const unit = m[3].toUpperCase();
+  let tf: string | undefined;
+  if (unit === "") tf = n >= 60 && n % 60 === 0 ? `${n / 60}h` : `${n}m`;
+  else if (unit === "S") tf = `${n}s`;
+  else if (unit === "D" || unit === "W") tf = `${n}${unit}`;
+  return { symbol, timeframe: tf && TF_KEYS.has(tf) ? tf : undefined };
+}
 
 export default function BarImport() {
   const { instruments } = useReference({ allBooks: true });
@@ -18,7 +42,9 @@ export default function BarImport() {
   const [headers, setHeaders] = useState<string[]>([]);
   const [map, setMap] = useState<Record<string, string>>({});
   const [instrumentId, setInstrumentId] = useState<number | "">("");
-  const [timeframe, setTimeframe] = useState("1m");
+  const [timeframe, setTimeframe] = useState("auto");
+  const [unixTime, setUnixTime] = useState(false);
+  const [warn, setWarn] = useState<string[]>([]);
   const [tz, setTz] = useState("America/New_York");
   const [dtFormat, setDtFormat] = useState("auto");
   const [busy, setBusy] = useState(false);
@@ -33,6 +59,7 @@ export default function BarImport() {
     setFile(f);
     setMsg(null);
     setErr(null);
+    setWarn([]);
     const prev = await api.previewImport(f);
     setHeaders(prev.headers);
     const auto: Record<string, string> = {};
@@ -41,6 +68,12 @@ export default function BarImport() {
       if (hit) auto[field] = hit;
     }
     setMap(auto);
+    const first = prev.rows[0]?.[auto.timestamp ?? ""] ?? "";
+    setUnixTime(/^\d{9,13}(\.\d+)?$/.test(String(first).trim()));
+    const tv = parseTradingViewName(f.name);
+    setTimeframe(tv.timeframe ?? "auto");
+    const inst = tv.symbol && instruments.find((i) => i.symbol_root.toUpperCase() === tv.symbol);
+    if (inst) setInstrumentId(inst.id);
   }
 
   async function run() {
@@ -50,11 +83,19 @@ export default function BarImport() {
     }
     setBusy(true);
     setErr(null);
+    setMsg(null);
+    setWarn([]);
     try {
       const r = await api.importBars(file, {
         instrument_id: Number(instrumentId), timeframe, column_map: map, datetime_format: dtFormat, file_timezone: tz,
       });
-      setMsg(`Imported ${r.imported} bars · ${r.skipped} already present · ${r.failed} failed`);
+      const span = r.first && r.last ? ` · ${r.first.slice(0, 16).replace("T", " ")} → ${r.last.slice(0, 16).replace("T", " ")} UTC` : "";
+      const shared = r.shared_with.length ? ` · also used for ${r.shared_with.join(", ")} trades` : "";
+      const text = `${r.symbol} ${r.timeframe}: imported ${r.imported} bars · ${r.skipped} already present${span}${shared}`;
+      if (r.failed > 0) {
+        setErr(`${text} · ${r.failed} rows couldn't be read`);
+        setWarn(r.errors.slice(0, 3));
+      } else setMsg(text);
       loadCoverage();
     } catch (e) {
       setErr((e as Error).message);
@@ -73,7 +114,9 @@ export default function BarImport() {
     <div className="space-y-4 max-w-4xl">
       <div className="card p-4 space-y-4">
         <p className="text-sm text-ink-muted">
-          Export 1-minute or 5-minute OHLCV from your charting platform as CSV. Bars power the trade replay chart and MAE/MFE analysis.
+          Export bars as CSV from TradingView (chart menu &rarr; <em>Download chart data</em>) or any platform, any timeframe.
+          Bars power the trade replay chart and MAE/MFE analysis (MAE/MFE uses 5m or finer). A TradingView file name fills in the
+          instrument and timeframe for you. Full-size and micro contracts share charts (CL bars also chart MCL trades).
           Re-importing the same file is safe &mdash; existing bars are skipped.
         </p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -91,15 +134,16 @@ export default function BarImport() {
           <div>
             <label className="label">Timeframe</label>
             <select className="input" value={timeframe} onChange={(e) => setTimeframe(e.target.value)}>
-              <option value="1m">1 minute</option>
-              <option value="5m">5 minutes</option>
+              <option value="auto">Auto (from the file)</option>
+              {TIMEFRAMES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
             </select>
           </div>
           <div>
             <label className="label">File time zone</label>
-            <select className="input" value={tz} onChange={(e) => setTz(e.target.value)}>
+            <select className="input" value={tz} onChange={(e) => setTz(e.target.value)} disabled={unixTime}>
               {TZ.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
+            {unixTime && <p className="text-[11px] text-ink-faint mt-1">Times are Unix timestamps (always UTC), so no time zone is needed.</p>}
           </div>
         </div>
 
@@ -127,6 +171,9 @@ export default function BarImport() {
         )}
         {msg && <p className="text-sm text-pos">{msg}</p>}
         {err && <p className="text-sm text-neg">{err}</p>}
+        {warn.length > 0 && (
+          <ul className="text-xs text-ink-muted list-disc ml-5">{warn.map((w) => <li key={w}>{w}</li>)}</ul>
+        )}
       </div>
 
       <div className="card overflow-x-auto">

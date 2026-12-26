@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import re
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
@@ -88,6 +89,9 @@ def parse_decimal(value) -> Decimal | None:
     return -d if neg else d
 
 
+_EPOCH = re.compile(r"^\d{9,13}(\.\d+)?$")
+
+
 def parse_dt(value: str, fmt: str, tz: str) -> datetime | None:
     if not value or not str(value).strip():
         return None
@@ -99,6 +103,13 @@ def parse_dt(value: str, fmt: str, tz: str) -> datetime | None:
             return naive.replace(tzinfo=zone).astimezone(timezone.utc)
         except ValueError:
             pass
+    # Unix time (TradingView's default export): seconds, or milliseconds if 12+
+    # digits. Always UTC, whatever the file time zone says.
+    if _EPOCH.match(value):
+        secs = float(value)
+        if secs >= 1e11:
+            secs /= 1000
+        return datetime.fromtimestamp(secs, timezone.utc)
     # Auto: try ISO then a set of common formats.
     try:
         dt = datetime.fromisoformat(value.replace("Z", "+00:00"))

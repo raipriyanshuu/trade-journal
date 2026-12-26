@@ -28,7 +28,9 @@ def excursion(db: Session, trade: Trade, instrument: Instrument | None = None) -
     if trade.close_time is None:
         return None
     instrument = instrument or db.get(Instrument, trade.instrument_id)
-    tf, bars = bars_between(db, trade.instrument_id, trade.open_time, trade.close_time)
+    # Excursions need intraday detail: a 15m+ candle would include price action
+    # from before the entry or after the exit.
+    tf, bars = bars_between(db, trade.instrument_id, trade.open_time, trade.close_time, max_secs=300)
     if not bars:
         return None
 
